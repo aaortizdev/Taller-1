@@ -1,3 +1,7 @@
+
+"use strict";
+
+
 // Plantilla para cada canción:
 let card_song = `<article class="song-card">
     <div class="cover">
@@ -24,3 +28,50 @@ let formatter = new Intl.NumberFormat('en-US');
 
 // let views_withformat= formatter.format(views_witoutformat); 
 // Valor de views_withformat: "2,536,628"
+
+
+const showData = (url) => {
+    const result =await fetch("https://raw.githubusercontent.com/DATA-DAWM/Datos/refs/heads/main/Youtube/only_songs.json");
+    try{
+        if(result.success){
+            let container = document.getElementById("songs-grid");
+            container.innerHTML = '';
+
+            let products = result.body.slice(0,12);
+
+            let categoriesXML = result.body;
+            let categories = categoriesXML.getElementsByTagName("category");
+
+            for (let category of categories) {
+                let categoryHTML = `<option value="[TITLE]">[VIEW][DURATION][THUMBNAIL][CHANNEL][URL]</option>`;
+                
+                let title = category.getElementsByTagName("title")[0].textContent;
+                let view_count = category.getElementsByTagName("view_count")[0].textContent;
+                let duration = category.getElementsByTagName("duration_string")[0].textContent;
+                let thumbnail = category.getElementsByTagName("thumbnail")[0].textContent;
+                let channel = category.getElementsByTagName("channel")[0].textContent;
+                let channel_url = category.getElementsByTagName("channel_url")[0].textContent;
+
+                categoryHTML = categoryHTML.replaceAll("[TITLE]", title)
+                categoryHTML = categoryHTML.replaceAll("[VIEW]", view_count);
+                categoryHTML = categoryHTML.replaceAll("[DURATION]", duration_string);
+                categoryHTML = categoryHTML.replaceAll("[THUMBNAIL]", thumbnail);
+                categoryHTML = categoryHTML.replaceAll("[CHANNEL]", channel);
+                categoryHTML = categoryHTML.replaceAll("[URL]", channel_url);
+
+
+                container.innerHTML += categoryHTML;
+            }
+
+        }else{
+            alert(result.body);
+        }
+
+    }catch(error){
+        error(result.body);
+    }
+};
+
+(() => {
+    showData();
+})();
